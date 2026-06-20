@@ -1,0 +1,18 @@
+{
+  "name": "English Entrance Exam Grade 12",
+  "short_name": "English Exam",
+  "description": "Grade 12 National English Entrance Examination Practice Platform",
+  "start_url": "index.html",
+  "display": "standalone",
+  "background_color": "#1b365d",
+  "theme_color": "#1b365d",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "https://cdn-icons-png.flaticon.com/512/2232/2232688.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

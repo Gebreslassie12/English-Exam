@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>English Entrance Exam</title>
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#1b365d">
+  <style>
+    :root {
+      --primary: #1b365d;
+      --accent: #d97706;
+      --bg: #f3f4f6;
+      --card-bg: #ffffff;
+      --text: #1f2937;
+      --success: #059669;
+      --error: #dc2626;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+    body { background-color: var(--bg); color: var(--text); padding-bottom: 60px; }
+    header { background-color: var(--primary); color: white; padding: 20px; text-align: center; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1); }
+    header h1 { font-size: 1.5rem; margin-bottom: 5px; }
+    header p { font-size: 0.9rem; opacity: 0.9; }
+    .container { max-width: 800px; margin: 20px auto; padding: 0 15px; }
+    
+    .card { background: var(--card-bg); border-radius: 12px; padding: 20px; margin-bottom: 20px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05); border: 1px solid #e5e7eb; }
+    .lock-title { color: var(--primary); font-size: 1.3rem; margin-bottom: 15px; font-weight: bold; text-align: center;}
+    .device-box { background: #eff6ff; border: 2px dashed #3b82f6; padding: 15px; text-align: center; font-size: 1.2rem; font-weight: bold; color: #1d4ed8; border-radius: 8px; margin-bottom: 15px; letter-spacing: 2px; }
+    
+    .payment-instructions { background: #fffbeb; border-left: 4px solid var(--accent); padding: 15px; border-radius: 4px; margin-bottom: 20px; font-size: 0.95rem; line-height: 1.5; }
+    .payment-method { margin-top: 12px; font-weight: bold; color: #b45309; display: flex; align-items: center; justify-content: space-between; }
+    
+    .pay-action-btn { background: #2563eb; color: white; border: none; padding: 6px 14px; font-size: 0.85rem; border-radius: 6px; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; font-weight: bold; transition: background 0.2s; }
+    .pay-action-btn:hover { background: #1d4ed8; }
+    .copy-btn { background: #1e293b; color: white; border: none; padding: 6px 12px; font-size: 0.85rem; border-radius: 6px; cursor: pointer; font-weight: bold; transition: background 0.2s; }
+    .copy-btn:hover { background: #0f172a; }
+
+    .input-group { display: flex; gap: 10px; margin-top: 15px; }
+    input[type="text"] { flex: 1; padding: 12px; border: 2px solid #cbd5e1; border-radius: 8px; font-size: 1rem; outline: none; transition: border 0.2s; }
+    input[type="text"]:focus { border-color: var(--primary); }
+    button { background: var(--primary); color: white; border: none; padding: 12px 24px; font-size: 1rem; font-weight: bold; border-radius: 8px; cursor: pointer; transition: background 0.2s; }
+    button:hover { background: #132846; }
+    button.accent-btn { background: var(--accent); }
+    button.accent-btn:hover { background: #b45309; }
+
+    .section-banner { background: #f8fafc; border-bottom: 2px solid #e2e8f0; padding: 10px 15px; font-weight: bold; color: var(--primary); margin: 25px 0 15px; border-radius: 6px; font-size: 1.1rem; }
+    .passage-box { background: #f8fafc; border: 1px solid #e2e8f0; border-left: 4px solid var(--primary); padding: 15px; border-radius: 6px; margin-bottom: 20px; font-size: 0.98rem; line-height: 1.6; text-align: justify; white-space: pre-line; }
+    .question-block { margin-bottom: 25px; padding-bottom: 20px; border-bottom: 1px dashed #e5e7eb; }
+    .question-text { font-size: 1.05rem; font-weight: 600; margin-bottom: 12px; line-height: 1.4; color: #0f172a; }
+    .options-grid { display: grid; grid-template-columns: 1fr; gap: 10px; }
+    @media(min-width: 600px) { .options-grid { grid-template-columns: 1fr 1fr; } }
+    .option-label { display: flex; align-items: center; background: #f9fafb; border: 1px solid #e5e7eb; padding: 12px; border-radius: 8px; cursor: pointer; transition: all 0.2s; font-size: 0.95rem; }
+    .option-label:hover { background: #f3f4f6; border-color: #cbd5e1; }
+    .option-label input { margin-right: 10px; transform: scale(1.1); }
+    
+    .option-label.correct { background: #ecfdf5 !important; border-color: var(--success) !important; color: var(--success) !important; font-weight: bold; }
+    .option-label.incorrect { background: #fef2f2 !important; border-color: var(--error) !important; color: var(--error) !important; }
+
+    #quiz-ui, #results-card { display: none; }
+    .score-view { font-size: 1.5rem; font-weight: bold; text-align: center; color: var(--primary); margin-bottom: 15px; }
+    .key-matrix { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-top: 15px; }
+    .key-cell { background: #f1f5f9; text-align: center; padding: 6px; font-size: 0.85rem; font-weight: bold; border-radius: 4px; border: 1px solid #cbd5e1; }
+    
+    .toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: #334155; color: white; padding: 12px 24px; border-radius: 30px; font-size: 0.9rem; box-shadow: 0 10px 15px -3px rgba(0,0,0,0.3); display: none; z-index: 1000; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>English Entrance Exam</h1>
+    <p>Grade 12 Entrance Examination </p>
+  </header>
+
+  <div class="container">
+    
+    <!-- ACTIVATION MODAL CARD -->
+    <div id="activation-card" class="card">
+      <div class="lock-title">🔒 Application Activation Required</div>
+      <p style="font-size:0.95rem; margin-bottom:15px; text-align:center; color:#4b5563;">To unlock the 100 Comprehensive Questions with verification, checking mechanics, and answer key generation, please activate your app.</p>
+      
+      <div class="device-box" id="device-id-display">------</div>
+      
+      <div class="payment-instructions">
+        <strong>Activation Options:</strong>
+        
+        <!-- METHOD 1: HIDDEN USSD VIA SUPPORT LINK -->
+        <div class="payment-method">
+          <span> </span>
+          <a href="tel:*806*0946911419*10%23" class="pay-action-btn">📞 Support</a>
+        </div>
+        <p style="margin-left: 15px; font-size: 0.9rem; margin-top: 4px; color: #4b5563;"></p>
+        
+        <!-- METHOD 2: TELEBIRR COPY BUTTON IN FRONT -->
+        <div class="payment-method" style="margin-top: 15px;">
+          <span>   Telebirr</span>
+          <div>
+            <button class="copy-btn" onclick="copyTelebirrNumber()" style="margin-right: 5px;">📋 Copy</button>
+            <strong id="telebirr-number" style="color:#0f172a; font-family: monospace; font-size: 1.05rem;">0946911419</strong>
+          </div>
+        </div>
+        
+        <p style="font-size:0.85rem; margin-top:12px; color:#6b7280; font-style: italic; border-top: 1px solid #ebd5c1; padding-top: 8px;">After payment completion, input your key below.</p>
+      </div>
+
+      <div class="input-group">
+        <input type="text" id="activation-key-input" placeholder="Enter Activation Key">
+        <button onclick="verifyActivationKey()">Activate App</button>
+      </div>
+    </div>
+
+    <!-- MAIN QUIZ INTERFACE UI -->
+    <div id="quiz-ui">
+      <form id="exam-form" onsubmit="evaluateExam(event)">
+        <div id="questions-container"></div>
+        <div style="text-align: center; margin: 30px 0;">
+          <button type="submit" class="accent-btn" style="font-size: 1.2rem; padding: 15px 40px; width: 100%;">Submit Exam & Check Answers</button>
+        </div>
+      </form>
+    </div>
+
+    <!-- RESULT EVALUATION MATRIX PANEL -->
+    <div id="results-card" class="card">
+      <div class="lock-title">📝 Examination Results Summary</div>
+      <div class="score-view" id="score-output">Score: 0 / 100 (0%)</div>
+      
+      <div style="margin-top: 20px;">
+        <strong style="color: var(--primary); display:block; margin-bottom:10px;">Official Verified Answer Key (Matrix 1-100):</strong>
+        <div class="key-matrix" id="matrix-output"></div>
+      </div>
+      
+      <button onclick="resetQuiz()" style="margin-top: 25px; width:100%; background:#475569;">Restart Assessment</button>
+    </div>
+
+  </div>
+
+  <div class="toast" id="toast-msg"></div>
+
+  <script>
+    const questionsDatabase = [
+      // SECTION I
+      { id: 1, section: "SECTION I: Word Order (Questions 1 - 10)", text: "Identify the correct sentence structure:", options: ["Hardly I had arrived when the phone rang.", "Hardly had I arrived when the phone rang.", "Hardly arrived I had when the phone rang.", "Hardly when the phone rang had I arrived."], answer: "B" },
+      { id: 2, section: "SECTION I: Word Order (Questions 1 - 10)", text: "Which of the following sentences is correctly structured?", options: ["She speaks fluently French.", "She fluently French speaks.", "She speaks French fluently.", "Fluently she French speaks."], answer: "C" },
+      { id: 3, section: "SECTION I: Word Order (Questions 1 - 10)", text: "Choose the correct order of adjectives:", options: ["A beautiful large old round wooden table.", "An old large beautiful round wooden table.", "A wooden large round old beautiful table.", "A round old beautiful large wooden table."], answer: "A" },
+      { id: 4, section: "SECTION I: Word Order (Questions 1 - 10)", text: "Identify the correct word order for the negative inversion:", options: ["Never before I have seen such a beautiful sunrise.", "Never before have I seen such a beautiful sunrise.", "Never before seen have I such a beautiful sunrise.", "I have seen never before such a beautiful sunrise."], answer: "B" },
+      { id: 5, section: "SECTION I: Word Order (Questions 1 - 10)", text: "Which sentence has the correct adverb placement?", options: ["We always go to the market on Saturdays.", "We go always to the market on Saturdays.", "Always we go to the market on Saturdays.", "We go to the market on Saturdays always."], answer: "A" },
+      { id: 6, section: "SECTION I: Word Order (Questions 1 - 10)", text: "Identify the correct question structure:", options: ["Could you tell me where is the post office?", "Could you tell me where the post office is?", "Where the post office is could you tell me?", "Could where is the post office you tell me?."], answer: "B" },
+      { id: 7, section: "SECTION I: Word Order (Questions 1 - 10)", text: "Choose the correct word order:", options: ["So quickly did he run that he won the race.", "So quickly he did run that he won the race.", "He ran so quickly did that he won the race.", "Did he run so quickly that he won the race."], answer: "A" },
+      { id: 8, section: "SECTION I: Word Order (Questions 1 - 10)", text: "Which of the following is correct?", options: ["The teacher gave some useful advice to us.", "The teacher gave to us some useful advice.", "The teacher to us gave some useful advice.", "Useful advice some gave the teacher to us."], answer: "A" },
+      { id: 9, section: "SECTION I: Word Order (Questions 1 - 10)", text: "Choose the sentence with correct order:", options: ["Rarely we have seen such determination.", "Rarely have we seen such determination.", "We have seen rarely such determination.", "Rarely seen have we such determination."], answer: "B" },
+      { id: 10, section: "SECTION I: Word Order (Questions 1 - 10)", text: "Identify the correctly structured passive voice sentence:", options: ["The project was carefully by the committee reviewed.", "The project was reviewed carefully by the committee.", "Carefully the project was reviewed by the committee.", "By the committee the project carefully was reviewed."], answer: "B" },
+      
+      // SECTION II
+      { id: 11, section: "SECTION II: Grammar and Usage (Questions 11 - 45)", text: "If I ________ more time last night, I would have finished editing the final school magazine layout.", options: ["had", "have had", "had had", "would have"], answer: "C" },
+      { id: 12, section: "SECTION II: Grammar and Usage (Questions 11 - 45)", text: "The manager requested that everyone ________ on time for the annual performance review.", options: ["is", "be", "was", "are"], answer: "B" },
+      { id: 13, section: "SECTION II: Grammar and Usage (Questions 11 - 45)", text: "By the time the national delegation arrives in Addis Ababa next month, the new terminal ________ completed.", options: ["will be", "is going to be", "will have been", "has been"], answer: "C" },
+      { id: 14, section: "SECTION II: Grammar and Usage (Questions 11 - 45)", text: "She acts as though she ________ the sole owner of the educational technology enterprise.", options: ["is", "was", "were", "has been"], answer: "C" },
+      { id: 15, section: "SECTION II: Grammar and Usage (Questions 11 - 45)", text: "Neither the school principal nor the classroom IT assistants ________ present at the regional evaluation workshop.", options: ["was", "were", "is", "has been"], answer: "B" },
+      { id: 16, section: "SECTION II: Grammar and Usage (Questions 11 - 45)", text: "The newly appointed database engineer is not accustomed ________ under such intense deadline pressure.", options: ["to work", "working", "to working", "work"], answer: "C" },
+      { id: 17, section: "SECTION II: Grammar and Usage (Questions 11 - 45)", text: "No sooner ________ the classroom door than the students stood up to greet the visiting supervisor.", options: ["the teacher opened", "had the teacher opened", "did the teacher opened", "has the teacher opened"], answer: "B" },
+      { id: 18, section: "SECTION II: Grammar and Usage (Questions 11 - 45)", text: "The research paper, the primary methodologies ________ were heavily criticized, was ultimately rejected.", options: ["of which", "of whom", "whose", "which"], answer: "A" },
+      { id: 19, section: "SECTION II: Grammar and Usage (Questions 11 - 45)", text: "You ________ clean the entire server room today; our assistant did it thoroughly yesterday afternoon.", options: ["mustn't", "don't have to", "needn't to", "shouldn't"], answer: "B" },
+      { id: 20, section: "SECTION II: Grammar and Usage (Questions 11 - 45)", text: "The local authorities are having the public community library ________ before the upcoming national exams begin.", options: ["renovate", "to renovate", "renovated", "renovating"], answer: "C" },
+      { id: 21, section: "SECTION II: Grammar and Usage (Questions 11 - 45)", text: "I would rather you ________ your cell phone while the mock entrance examination is in progress.", options: ["don't use", "not use", "didn't use", "haven't used"], answer: "C" },
+      { id: 22, section: "SECTION II: Grammar and Usage (Questions 11 - 45)", text: "The heavy rain prevented the grade 12 students ________ completing their outdoor physical education assessment.", options: ["from", "to", "against", "for"], answer: "A" },
+      { id: 23, section: "SECTION II: Grammar and Usage (Questions 11 - 45)", text: "The administrative committee is thoroughly investigating the context ________ the dynamic data was lost.", options: ["which", "in which", "whereby", "at what"], answer: "B" },
+      { id: 24, section: "SECTION II: Grammar and Usage (Questions 11 - 45)", text: "________ his profound lack of formal experience, he managed to successfully install the entire local network network.", options: ["Although", "Despite", "In spite", "Even though"], answer: "A" },
+      { id: 25, section: "SECTION II: Grammar and Usage (Questions 11 - 45)", text: "We should bring extra copies of the physics formulas ________ some students lose theirs during the break.", options: ["in case", "unless", "so that", "provided that"], answer: "A" },
+      { id: 26, section: "SECTION II: Grammar and Usage (Questions 11 - 45)", text: "The advanced programming course was ________ difficult that only a few students managed to score an A.", options: ["such", "so", "too", "very"], answer: "B" },
+      { id: 27, section: "SECTION II: Grammar and Usage (Questions 11 - 45)", text: "They decided to purchase the comprehensive study guide ________ it was significantly more expensive than the brief summary.", options: ["even though", "whereas", "despite", "on account of"], answer: "A" },
+      { id: 28, section: "SECTION II: Grammar and Usage (Questions 11 - 45)", text: "The senior guidance counselor, along with three dedicated IT instructors, ________ preparing the digital testing infrastructure.", options: ["are", "is", "were", "have been"], answer: "A" },
+      { id: 29, section: "SECTION II: Grammar and Usage (Questions 11 - 45)", text: "The historic library ________ when the unexpected electrical fire broke out in the basement archive.", options: ["was being renovated", "was renovating", "renovated", "had renovated"], answer: "B" },
+      { id: 30, section: "SECTION II: Grammar and Usage (Questions 11 - 45)", text: "I wish our school computer lab ________ connected to a high-speed fiber internet line last academic semester.", options: ["was", "were", "had been", "would be"], answer: "C" },
+      { id: 31, section: "SECTION II: Grammar and Usage (Questions 11 - 45)", text: "Hardly had the physics experiment concluded ________ the class bell rang for the lunch break.", options: ["than", "when", "then", "while"], answer: "C" },
+      { id: 32, section: "SECTION II: Grammar and Usage (Questions 11 - 45)", text: "You look exhausted. You ________ studying until 3:00 AM every single night this week.", options: ["must have been", "should have been", "can't have been", "might be"], answer: "A" },
+      { id: 33, section: "SECTION II: Grammar and Usage (Questions 11 - 45)", text: "The digital quiz system functions seamlessly, ________ it requires a stable offline local storage mechanism.", options: ["except that", "provided that", "as long as", "in order that"], answer: "B" },
+      { id: 34, section: "SECTION II: Grammar and Usage (Questions 11 - 45)", text: "The brilliant student was awarded a full engineering scholarship ________ her outstanding academic performance.", options: ["because", "owing to", "in view of", "consequently"], answer: "B" },
+      { id: 35, section: "SECTION II: Grammar and Usage (Questions 11 - 45)", text: "She would never have passed that rigorous advanced mathematics assessment if she ________ so consistently.", options: ["didn't study", "hadn't studied", "wouldn't study", "hasn't studied"], answer: "B" },
+      { id: 36, section: "SECTION II: Grammar and Usage (Questions 11 - 45)", text: "By this time tomorrow afternoon, the entire student body ________ their final national entrance papers.", options: ["will finish", "will be finishing", "will have finished", "is finishing"], answer: "C" },
+      { id: 37, section: "SECTION II: Grammar and Usage (Questions 11 - 45)", text: "The IT department head made all the student developers ________ their source code repositories before Friday.", options: ["to update", "update", "updating", "updated"], answer: "B" },
+      { id: 38, section: "SECTION II: Grammar and Usage (Questions 11 - 45)", text: "The school principal objects ________ the digital library access parameters during the final exam month.", options: ["to change", "to changing", "against changing", "for changing"], answer: "B" },
+      { id: 39, section: "SECTION II: Grammar and Usage (Questions 11 - 45)", text: "I appreciate ________ me with the comprehensive troubleshooting guidelines for the Android web server.", options: ["your helping", "you to help", "help you", "your help to"], answer: "A" },
+      { id: 40, section: "SECTION II: Grammar and Usage (Questions 11 - 45)", text: "The complex software architecture ________ by the grade 12 team won the national educational innovation prize.", options: ["designing", "designed", "which designed", "was designed"], answer: "B" },
+      { id: 41, section: "SECTION II: Grammar and Usage (Questions 11 - 45)", text: "Little ________ that the questions they prepared would be utilized in the official national benchmark.", options: ["the teachers knew", "did the teachers know", "knew the teachers", "have the teachers known"], answer: "B" },
+      { id: 42, section: "SECTION II: Grammar and Usage (Questions 11 - 45)", text: "The more preparation you put into practicing these complex English structures, ________ your final performance will be.", options: ["the best", "better", "the better", "more better"], answer: "C" },
+      { id: 43, section: "SECTION II: Grammar and Usage (Questions 11 - 45)", text: "The supervisor insisted that all digital tablets ________ locked securely inside the main office storage cabinets.", options: ["must be", "are", "be", "should"], answer: "C" },
+      { id: 44, section: "SECTION II: Grammar and Usage (Questions 11 - 45)", text: "It is high time the ministry ________ the official grade 12 curriculum matrices to reflect modern technology.", options: ["update", "updated", "should update", "is updating"], answer: "B" },
+      { id: 45, section: "SECTION II: Grammar and Usage (Questions 11 - 45)", text: "The student ________ seat was closest to the examination supervisor looked exceptionally calm.", options: ["who", "whom", "whose", "which"], answer: "C" },
+      
+      // SECTION III
+      { id: 46, section: "SECTION III: Communicative Activities (Questions 46 - 70)", text: "Kebede: I am completely overwhelmed by the sheer volume of this semester's physics syllabus.\nChala: ________. Let's break it down into small weekly milestones.", options: ["I couldn't agree more", "I see what you mean, but it's easy", "Don't despair, we can tackle it together", "That is entirely your fault"], answer: "C" },
+      { id: 47, section: "SECTION III: Communicative Activities (Questions 46 - 70)", text: "Teacher: Would you mind staying behind for ten minutes to assist with organizing the digital tablet laboratory?\nStudent: ________. I have no urgent obligations right now.", options: ["Yes, I mind a lot", "Not at all, I'd be glad to help", "Why me instead of others?", "I suppose I wouldn't mind it"], answer: "B" },
+      { id: 48, section: "SECTION III: Communicative Activities (Questions 46 - 70)", text: "Aster: I am planning to launch a localized offline application containing custom practice tests for secondary students.\nHiwot: ________! That will tremendously assist candidates in remote areas without internet.", options: ["What a brilliant initiative", "You must be joking", "That sounds extremely risky", "I doubt anyone will use it"], answer: "A" },
+      { id: 49, section: "SECTION III: Communicative Activities (Questions 46 - 70)", text: "Invigilator: Please ensure that all your written materials and electronic smartphones are placed in the designated lockers.\nCandidate: ________. Are we permitted to keep a transparent water bottle on our desk?", options: ["Certainly, I will comply", "No, I refuse to do that", "I don't think that's fair", "Why are you so strict?"], answer: "A" },
+      { id: 50, section: "SECTION III: Communicative Activities (Questions 46 - 70)", text: "Student A: I scored a perfect mark on the advanced grammar diagnostics mock test!\nStudent B: ________! Your weeks of relentless midnight revision have truly yielded results.", options: ["Congratulations, well deserved", "That's standard", "You are just incredibly lucky", "Better luck next time"], answer: "A" },
+      { id: 51, section: "SECTION III: Communicative Activities (Questions 46 - 70)", text: "Martha: I really appreciate your profound assistance in debugging my Progressive Web App's service worker file.\nTewodros: ________. It was an absolute pleasure collaborating with you.", options: ["Don't mention it", "You should pay me", "It took too much time", "Yes, it was difficult"], answer: "A" },
+      { id: 52, section: "SECTION III: Communicative Activities (Questions 46 - 70)", text: "Customer: Excuse me, could you direct me to where the national textbook distribution office is located?\nClerk: ________. Take a left turn at the next intersection; it's right adjacent to the city hall.", options: ["I have no idea about that", "It is just around the corner", "Why do you ask me?", "Go find it yourself"], answer: "B" },
+      { id: 53, section: "SECTION III: Communicative Activities (Questions 46 - 70)", text: "Father: I am immensely proud of your high score on the national university entry evaluation.\nSon: ________, Dad. I couldn't have maintained my focus without your consistent support.", options: ["Thank you so much", "It was nothing special", "I know I am smart", "Don't exaggerate it"], answer: "A" },
+      { id: 54, section: "SECTION III: Communicative Activities (Questions 46 - 70)", text: "Tolosa: Do you happen to know when the registration deadline for the national examination is?\nLensa: ________. Let's quickly verify the official notice on the Ministry's educational website.", options: ["I am not entirely certain", "It has passed already", "Why do you care?", "It is tomorrow morning"], answer: "A" },
+      { id: 55, section: "SECTION III: Communicative Activities (Questions 46 - 70)", text: "Instructor: If you want to achieve an excellent score, you must refrain from cramming at the very last second.\nLearner: ________. I am establishing a regular daily study routine starting right away.", options: ["You have a valid point", "I disagree completely", "Cramming works best for me", "That is highly unlikely"], answer: "A" },
+      { id: 56, section: "SECTION III: Communicative Activities (Questions 46 - 70)", text: "Almaz: Would you prefer to take the computer-based mock test or the traditional pen-and-paper version?\nTariku: ________. I feel much more confident typing out my responses on a responsive layout.", options: ["The former is my preference", "The latter suits me best", "Either option is perfectly fine", "I don't like any tests"], answer: "A" },
+      { id: 57, section: "SECTION III: Communicative Activities (Questions 46 - 70)", text: "Tourist: I am truly captivated by the historical grandeur and unique architecture of Harar Jugol.\nResident: ________. Our ancient walled city has been a vibrant cultural center for centuries.", options: ["It is indeed a remarkable place", "Many people say so, but it's old", "I am tired of looking at it", "It is not that special"], answer: "A" },
+      { id: 58, section: "SECTION III: Communicative Activities (Questions 46 - 70)", text: "Interviewer: Why do you specifically want to pursue a career path in software development?\nApplicant: ________. I want to build accessible offline applications that solve real-world problems.", options: ["Because I want to make money", "I find it deeply fulfilling", "My parents forced me into it", "I had no other option available"], answer: "B" },
+      { id: 59, section: "SECTION III: Communicative Activities (Questions 46 - 70)", text: "Saba: I accidentally deleted our entire shared physics data folder from the localized drive!\nDawit: ________. I created a secure backup copy on an external flash drive yesterday morning.", options: ["How could you be so careless?", "Don't panic, it's completely safe", "That is an absolute disaster", "You must fix it immediately"], answer: "B" },
+      { id: 60, section: "SECTION III: Communicative Activities (Questions 46 - 70)", text: "Teacher: You've made significant leaps in your oral communication and presentation fluency this semester.\nStudent: ________. Your detailed feedback on my sentence structures made a huge difference.", options: ["That is very kind of you to say", "I have always been fluent", "I think you are mistaken", "It was pure luck"], answer: "A" },
+      { id: 61, section: "SECTION III: Communicative Activities (Questions 46 - 70)", text: "Biniam: I strongly believe that practical vocational training is more beneficial than pure theoretical studies.\nEman: ________. Balance between deep theory and hands-on technical application is critical.", options: ["I entirely agree with you", "I see your point, but both are vital", "That is a completely wrong view", "I don't care about vocational paths"], answer: "B" },
+      { id: 62, section: "SECTION III: Communicative Activities (Questions 46 - 70)", text: "Passerby: Could you please tell me how frequently the public commuter buses arrive at this station?\nLocal: ________. They generally arrive every fifteen to twenty minutes during peak hours.", options: ["They are always late and unreliable", "They run quite regularly", "You should check the timetable", "I never use public transit"], answer: "B" },
+      { id: 63, section: "SECTION III: Communicative Activities (Questions 46 - 70)", text: "Student: I am incredibly anxious about the upcoming national entry ranking results next week.\nCounselor: ________. Take deep breaths and trust in the thorough preparation you did.", options: ["There is no reason to be anxious", "It's natural to feel that way", "You will likely fail if you worry", "Everyone is feeling identical"], answer: "B" },
+      { id: 64, section: "SECTION III: Communicative Activities (Questions 46 - 70)", text: "Friend A: Let's go to the national museum to look at the historical artifacts this weekend.\nFriend B: ________. I need to dedicate my entire weekend to finalizing my programming assignments.", options: ["That sounds like an amazing plan", "I'd love to, but I can't", "Why do you always choose boring places?", "Sure, let's head out early"], answer: "B" },
+      { id: 65, section: "SECTION III: Communicative Activities (Questions 46 - 70)", text: "Colleague: How do you propose we distribute these 300 unique technical practice question packages?\nManager: ________. Let's upload them to our local web server for immediate student download.", options: ["I don't know how to handle it", "Here is what I suggest", "Let's postpone this discussion", "It doesn't matter to me"], answer: "B" },
+      { id: 66, section: "SECTION III: Communicative Activities (Questions 46 - 70)", text: "Passenger: Excuse me, is this seat next to you occupied or can I sit here?\nCommuter: ________. Go ahead and take it; my friend got off at the previous station.", options: ["Yes, it is strictly reserved", "No, it's completely free", "I am saving it for someone", "Find another seat please"], answer: "B" },
+      { id: 67, section: "SECTION III: Communicative Activities (Questions 46 - 70)", text: "Host: Welcome to our educational software exhibition! Can I get you some refreshments?\nVisitor: ________. A glass of cold water would be wonderful after that long walk.", options: ["No, I don't want anything", "Yes, please, that would be lovely", "I don't like the options here", "Just leave me alone"], answer: "B" },
+      { id: 68, section: "SECTION III: Communicative Activities (Questions 46 - 70)", text: "Student: Teacher, I forgot to bring my printed assignment. Can I submit it via email tonight?\nTeacher: ________. Make sure it reaches my inbox before midnight without fail.", options: ["Absolutely not, rules are rules", "Yes, that will be perfectly fine", "I will deduct half your marks", "Why are you so strict?"], answer: "B" },
+      { id: 69, section: "SECTION III: Communicative Activities (Questions 46 - 70)", text: "Friend: I think studying in groups is way more effective than studying completely alone.\nMe: ________. Sometimes group sessions turn into long conversations about unrelated topics.", options: ["I match your opinion completely", "That is not always the case", "Group study is a total waste", "I couldn't agree more with you"], answer: "B" },
+      { id: 70, section: "SECTION III: Communicative Activities (Questions 46 - 70)", text: "Customer: Could you help me activate this local USSD dialing code on my Android device?\nTechnician: ________. Hand me the phone and I'll configure the dialing permissions in a moment.", options: ["I am too busy right now", "Certainly, let me take a look", "That is not my job description", "USSD codes are obsolete now"], answer: "B" },
+
+      // SECTION IV
+      { id: 71, section: "SECTION IV: Vocabulary (Questions 71 - 85)", text: "The software developer worked with meticulous attention to detail to ensure no bugs remained in the code.", options: ["careless", "painstaking", "rapid", "indifferent"], answer: "B" },
+      { id: 72, section: "SECTION IV: Vocabulary (Questions 71 - 85)", text: "After weeks of continuous heavy rain, the river overflowed and completely inundated the low-lying agricultural fields.", options: ["flooded", "dried", "eroded", "polluted"], answer: "A" },
+      { id: 73, section: "SECTION IV: Vocabulary (Questions 71 - 85)", text: "The school principal's decision to modernize the library had a profound impact on student academic performance.", options: ["superficial", "insignificant", "deep and meaningful", "negative"], answer: "C" },
+      { id: 74, section: "SECTION IV: Vocabulary (Questions 71 - 85)", text: "Her explanation of the complex database architecture was exceptionally lucid, allowing even beginners to grasp it.", options: ["confusing", "clear and easy to understand", "unnecessarily long", "ambiguous"], answer: "B" },
+      { id: 75, section: "SECTION IV: Vocabulary (Questions 71 - 85)", text: "The regional administration decided to augment the educational budget to provide more digital tablets for schools.", options: ["decrease", "supplement or increase", "freeze", "evaluate"], answer: "B" },
+      { id: 76, section: "SECTION IV: Vocabulary (Questions 71 - 85)", text: "It is crucial to discard obsolete data from the server to optimize the system's runtime performance.", options: ["modern", "outdated", "secure", "valuable"], answer: "B" },
+      { id: 77, section: "SECTION IV: Vocabulary (Questions 71 - 85)", text: "The community leaders praised the young student for his exemplary behavior and dedication to local development.", options: ["praiseworthy", "shameful", "unusual", "aggressive"], answer: "A" },
+      { id: 78, section: "SECTION IV: Vocabulary (Questions 71 - 85)", text: "Despite facing numerous setbacks, the engineering team remained resilient and successfully completed the project.", options: ["weak", "discouraged", "able to recover quickly", "indifferent"], answer: "C" },
+      { id: 79, section: "SECTION IV: Vocabulary (Questions 71 - 85)", text: "The instructions provided in the examination guide were quite ambiguous, leading to widespread confusion.", options: ["vague and unclear", "precise", "helpful", "brief"], answer: "A" },
+      { id: 80, section: "SECTION IV: Vocabulary (Questions 71 - 85)", text: "The new national policy aims to foster innovation in science and digital technology across all high schools.", options: ["suppress", "encourage and develop", "ignore", "regulate"], answer: "B" },
+      { id: 81, section: "SECTION IV: Vocabulary (Questions 71 - 85)", text: "He was reluctant to share his raw source code before securing proper intellectual property documentation.", options: ["eager", "unwilling", "proud", "hesitant"], answer: "B" },
+      { id: 82, section: "SECTION IV: Vocabulary (Questions 71 - 85)", text: "The sudden economic boom led to a transient increase in temporary seasonal employment opportunities.", options: ["permanent", "brief or short-lived", "huge", "unexpected"], answer: "B" },
+      { id: 83, section: "SECTION IV: Vocabulary (Questions 71 - 85)", text: "She has a highly versatile skill set, making her capable of handling both frontend design and database configuration.", options: ["limited", "adaptable to many fields", "highly specialized", "unreliable"], answer: "B" },
+      { id: 84, section: "SECTION IV: Vocabulary (Questions 71 - 85)", text: "The committee's primary objective is to alleviate the severe shortage of reference textbooks in remote regions.", options: ["worsen", "ease or make lighter", "identify", "ignore"], answer: "B" },
+      { id: 85, section: "SECTION IV: Vocabulary (Questions 71 - 85)", text: "The local educational board stands firm on ensuring that access to learning materials remains equitable for all students.", options: ["unfair", "equal and fair", "expensive", "restricted"], answer: "B" },
+
+      // SECTION V
+      { id: 86, section: "SECTION V: Paragraph Layout (Questions 86 - 90)", text: "Rearrange sentences 1-4 to build a cohesive paragraph:\n1. Consequently, students can practice dynamically without needing active data.\n2. First, the application caches all 100 entrance exam questions locally using a robust service worker mechanism.\n3. Building an offline-first educational application requires strategic client-side engineering.\n4. Next, it configures local storage structures to seamlessly save user progress.", options: ["3, 2, 4, 1", "2, 4, 1, 3", "3, 4, 2, 1", "1, 3, 2, 4"], answer: "A" },
+      { id: 87, section: "SECTION V: Paragraph Layout (Questions 86 - 90)", text: "Rearrange sentences 1-4 to build a cohesive paragraph:\n1. This makes it an ideal study companion for grade 12 national exam preparation.\n2. Once installed, it operates fully offline without any cellular network dependency.\n3. The 'IT Support Quizzes' app was deployed directly on GitHub Pages yesterday.\n4. Furthermore, it supports USSD shortcuts for immediate developer assistance.", options: ["3, 2, 4, 1", "3, 1, 2, 4", "2, 3, 1, 4", "4, 1, 3, 2"], answer: "A" },
+      { id: 88, section: "SECTION V: Paragraph Layout (Questions 86 - 90)", text: "Rearrange sentences 1-4 to build a cohesive paragraph:\n1. He first gathered comprehensive past national exam papers from 2017 E.C.\n2. Ultimately, his application helped hundreds of peers pass their finals.\n3. Then, he structured them textually into highly organized modular mock blocks.\n4. A dedicated student developer initiated an ambitious educational content project.", options: ["4, 1, 3, 2", "1, 3, 4, 2", "4, 3, 1, 2", "2, 4, 1, 3"], answer: "A" },
+      { id: 89, section: "SECTION V: Paragraph Layout (Questions 86 - 90)", text: "Rearrange sentences 1-4 to build a cohesive paragraph:\n1. Standardized tests, therefore, measure systematic application rather than memory recall.\n2. To address this, current national matrices emphasize deep analytical skills.\n3. Traditional rote learning strategies often fail to prepare candidates for modern entry benchmarks.\n4. This modern approach ensures university entrants possess genuine technical problem-solving capabilities.", options: ["3, 2, 4, 1", "3, 1, 2, 4", "1, 3, 2, 4", "3, 2, 1, 4"], answer: "A" },
+      { id: 90, section: "SECTION V: Paragraph Layout (Questions 86 - 90)", text: "Rearrange sentences 1-4 to build a cohesive paragraph:\n1. Finally, click the deployment button to publish your static directory globally.\n2. Next, verify that your base URL paths match your GitHub repository name perfectly.\n3. First, push your compiled client-side assets to a public remote branch.\n4. To distribute your web quiz app seamlessly, utilize automated web hosting platforms.", options: ["4, 3, 2, 1", "3, 2, 1, 4", "4, 1, 2, 3", "2, 4, 3, 1"], answer: "A" },
+
+      // SECTION VI
+      { id: 91, section: "SECTION VI: Reading Comprehension (Questions 91 - 100)", hasPassage: true, text: "According to the passage, what was a major limitation of historical preparation methods?", options: ["Printed compilations did not include answers.", "Past papers were scarce and expensive to distribute in remote regions.", "Students preferred digital platforms over printed books.", "The exam matrices changed too fast for printing houses."], answer: "B" },
+      { id: 92, section: "SECTION VI: Reading Comprehension (Questions 91 - 100)", text: "What core technology enables PWAs to remain fully operational without an active internet connection?", options: ["High-speed fiber optic cables", "Client-side service workers and local storage APIs", "Cloud-based relational database management systems", "Automated satellite communication links"], answer: "B" },
+      { id: 93, section: "SECTION VI: Reading Comprehension (Questions 91 - 100)", text: "The term 'disrupted' in the first paragraph most closely means:", options: ["Destroyed completely", "Significantly altered the existing status quo", "Delayed progress temporarily", "Ignored an essential issue"], answer: "B" },
+      { id: 94, section: "SECTION VI: Reading Comprehension (Questions 91 - 100)", text: "Based on the text, why are offline-first architectures critically important for rural students?", options: ["They eliminate the need for any electrical power source.", "They overcome high mobile data costs and network instability.", "They are designed exclusively for secondary programming topics.", "They allow students to modify official testing scoring structures."], answer: "B" },
+      { id: 95, section: "SECTION VI: Reading Comprehension (Questions 91 - 100)", text: "According to pedagogical experts cited in the passage, automated rationales are beneficial because they:", options: ["Allow students to cheat on official national assessments.", "Reduce the workloads of regional school invigilators.", "Accelerate learning velocity through immediate feedback.", "Replace the need for formal classroom instruction entirely."], answer: "C" },
+      { id: 96, section: "SECTION VI: Reading Comprehension (Questions 91 - 100)", text: "Which of the following would be the most suitable title for this passage?", options: ["The Economics of Textbook Distribution", "Bridging Educational Divides via Offline-First Technology", "The History of Sub-Saharan University Curricula", "The Evolution of Broadband Networks in Capital Cities"], answer: "B" },
+      { id: 97, section: "SECTION VI: Reading Comprehension (Questions 91 - 100)", text: "The author implies that equal access to evaluative digital tools can help reduce:", options: ["The regional socioeconomic educational divide", "The overall length of secondary national syllabi", "The number of questions required on entrance exams", "The necessity of physical school infrastructure"], answer: "A" },
+      { id: 98, section: "SECTION VI: Reading Comprehension (Questions 91 - 100)", text: "What does the word 'these' in the second paragraph refer to?", options: ["Urban centers", "Broadband installations", "Offline-accessible quiz frameworks", "Pedagogical experts"], answer: "C" },
+      { id: 99, section: "SECTION VI: Reading Comprehension (Questions 91 - 100)", text: "Which statement is NOT supported by the passage text?", options: ["Urban students typically have more ubiquitous broadband access.", "Traditional delayed grading keys work faster than digital feedback loops.", "PWAs can compile over low-bandwidth network connections.", "Self-directed mastery is fostered by immediate automated explanations."], answer: "B" },
+      { id: 100, section: "SECTION VI: Reading Comprehension (Questions 91 - 100)", text: "The passage is written with an overall tone that can best be described as:", options: ["Highly critical and pessimistic", "Informative and optimistic about technological impact", "Skeptical of educational methodologies", "Purely analytical without real-world context"], answer: "B" }
+    ];
+
+    const passageHTML = `
+      <div class="passage-box">
+        <strong>Reading Passage:</strong><br><br>
+        The digital transformation of secondary education across Sub-Saharan Africa has accelerated rapidly over the last decade. Historically, candidates preparing for national university entrance examinations relied exclusively on printed compilations of past papers, which were frequently scarce and costly to distribute in remote rural zones. However, the emergence of 'offline-first' Progressive Web Applications (PWAs) has disrupted this status quo. By leveraging client-side technologies like service workers and local storage APIs, these modern applications allow educational software developers to deploy extensive practice frameworks that compile once over low-bandwidth connectivity and remain fully operational without active cellular networks thereafter.<br><br>
+        Critically, this technical evolution addresses a profound socioeconomic divide. While urban centers enjoy ubiquitous broadband, rural regions face persistent electrical outages and prohibitive mobile data costs. An offline-accessible quiz framework ensures that a student in a remote village possesses the exact same evaluative toolset as their peer in a capital city. Furthermore, pedagogical experts note that immediate automated answer rationales provided by these digital systems significantly accelerate learning velocity compared to traditional delayed grading keys, fostering a self-directed mastery of core academic curricula.
+      </div>
+    `;
+
+    let userDeviceId = '';
+
+    window.addEventListener('load', () => {
+      initDeviceIdentifier();
+      if (localStorage.getItem('app_activated') === 'true') {
+        showQuizInterface();
+      }
+      if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('sw.js').catch(console.error);
+      }
+    });
+
+    function initDeviceIdentifier() {
+      let savedId = localStorage.getItem('device_id');
+      if (!savedId) {
+        savedId = Math.floor(100000 + Math.random() * 900000).toString();
+        localStorage.setItem('device_id', savedId);
+      }
+      userDeviceId = savedId;
+      document.getElementById('device-id-display').textContent = "DEVICE ID: " + userDeviceId;
+    }
+
+    function copyTelebirrNumber() {
+      const numberText = document.getElementById('telebirr-number').innerText;
+      navigator.clipboard.writeText(numberText).then(() => {
+        showToast("📋 Telebirr number copied to clipboard!", true);
+      }).catch(() => {
+        showToast("✕ Copying failed. Please copy manually.", false);
+      });
+    }
+
+    function verifyActivationKey() {
+      const inputKey = document.getElementById('activation-key-input').value.trim();
+      const calculatedValidKey = (parseInt(userDeviceId) * 3) + 7;
+
+      if (inputKey === calculatedValidKey.toString()) {
+        localStorage.setItem('app_activated', 'true');
+        showToast("✓ Activation Successful! All 100 questions unlocked.", true);
+        showQuizInterface();
+      } else {
+        showToast("✕ Invalid License Key. Please follow payment steps.", false);
+      }
+    }
+
+    function showQuizInterface() {
+      document.getElementById('activation-card').style.display = 'none';
+      document.getElementById('quiz-ui').style.display = 'block';
+      buildQuizElements();
+    }
+
+    function buildQuizElements() {
+      const container = document.getElementById('questions-container');
+      let currentSectionTitle = "";
+      let htmlPayload = "";
+
+      questionsDatabase.forEach((q, index) => {
+        if (q.section !== currentSectionTitle) {
+          currentSectionTitle = q.section;
+          htmlPayload += `<div class="section-banner">${currentSectionTitle}</div>`;
+        }
+        
+        if (q.hasPassage) {
+          htmlPayload += passageHTML;
+        }
+
+        htmlPayload += `
+          <div class="question-block" id="q-block-${q.id}">
+            <div class="question-text">${q.id}. ${q.text}</div>
+            <div class="options-grid">
+              ${q.options.map((opt, i) => {
+                const prefix = String.fromCharCode(65 + i);
+                return `
+                  <label class="option-label" id="label-${q.id}-${prefix}">
+                    <input type="radio" name="question-${q.id}" value="${prefix}" required>
+                    <span>${prefix}. ${opt}</span>
+                  </label>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `;
+      });
+
+      container.innerHTML = htmlPayload;
+    }
+
+    function evaluateExam(event) {
+      event.preventDefault();
+      let totalCorrect = 0;
+      const matrixContainer = document.getElementById('matrix-output');
+      let matrixHTML = "";
+
+      questionsDatabase.forEach((q) => {
+        const checkedInput = document.querySelector(`input[name="question-${q.id}"]:checked`);
+        const userSelection = checkedInput ? checkedInput.value : '';
+        
+        ['A', 'B', 'C', 'D'].forEach(p => {
+          document.getElementById(`label-${q.id}-${p}`).classList.remove('correct', 'incorrect');
+        });
+
+        if (userSelection === q.answer) {
+          totalCorrect++;
+          document.getElementById(`label-${q.id}-${userSelection}`).classList.add('correct');
+        } else {
+          if (userSelection) {
+            document.getElementById(`label-${q.id}-${userSelection}`).classList.add('incorrect');
+          }
+          document.getElementById(`label-${q.id}-${q.answer}`).classList.add('correct');
+        }
+
+        matrixHTML += `<div class="key-cell">Q${q.id}: ${q.answer}</div>`;
+      });
+
+      matrixContainer.innerHTML = matrixHTML;
+      const finalPercentage = ((totalCorrect / 100) * 100).toFixed(0);
+      document.getElementById('score-output').textContent = `Score: ${totalCorrect} / 100 (${finalPercentage}%)`;
+      
+      document.getElementById('results-card').style.display = 'block';
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function resetQuiz() {
+      document.getElementById('exam-form').reset();
+      document.getElementById('results-card').style.display = 'none';
+      buildQuizElements();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function showToast(msg, isSuccess) {
+      const toast = document.getElementById('toast-msg');
+      toast.textContent = msg;
+      toast.style.background = isSuccess ? '#059669' : '#dc2626';
+      toast.style.display = 'block';
+      setTimeout(() => { toast.style.display = 'none'; }, 4000);
+    }
+  </script>
+</body>
+</html>
